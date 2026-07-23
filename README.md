@@ -89,17 +89,13 @@ to reconnect everyone's Zoho Mail later.
 
 ---
 
-## 5. Custom branding (for forks / self-hosters)
+## 5. Custom branding
 
-Branding is read from `BRAND_NAME`, `BRAND_LOGO_URL`, and `BRAND_ACCENT_COLOR`
-at runtime (via `GET /api/branding`), not hardcoded - so a rebranded deployment
-and a neutral self-hosted one can run from the exact same code, and pulling
-upstream updates never conflicts with your branding.
-
-To customize: set the env vars above, and drop your logo file under `public/`
-(or reference an external image URL). If you're publishing your own fork
-publicly, remember to `.gitignore` your logo file and rely on `BRAND_LOGO_URL`
-rather than committing your artwork to a public repo.
+The app name, logo, and accent color are all configurable via the environment
+variables above - no code changes needed. Set them, and drop your logo file
+under `public/` (or point `BRAND_LOGO_URL` at an external image instead). If
+you don't want your custom logo public, keep the file out of version control
+and reference it through `BRAND_LOGO_URL` rather than committing it.
 
 ---
 
