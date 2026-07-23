@@ -874,20 +874,30 @@ function renderEmails(messages) {
     const div = document.createElement('div');
     div.className = `mail-item ${isUnread ? 'unread' : ''} ${isSelected ? 'selected' : ''}`;
     div.dataset.id = msg.messageId;
-    
+
+    // msg.sender/subject/summary come straight from the email itself (attacker-controlled,
+    // if the "attacker" is just whoever sent the mail) - escapeHtml() only makes text-node
+    // content safe (it doesn't encode quotes), so the sender's `title` attribute is set via
+    // the DOM API below instead of being interpolated into the HTML string.
+    const senderRaw = msg.sender || '';
+    const senderName = escapeHtml(senderRaw.split('<')[0].replace(/"/g, '').trim());
+    const subject = escapeHtml(msg.subject || '(No Subject)');
+    const summary = escapeHtml(msg.summary || '');
+
     div.innerHTML = `
       <div class="mail-item-header">
-        <span class="mail-sender" title="${msg.sender}">${msg.sender.split('<')[0].replace(/"/g, '')}</span>
+        <span class="mail-sender">${senderName}</span>
         <span class="mail-date">${formatDate(msg.receivedTime)}</span>
       </div>
-      <div class="mail-title">${msg.subject || '(No Subject)'}</div>
-      <div class="mail-summary">${msg.summary || ''}</div>
+      <div class="mail-title">${subject}</div>
+      <div class="mail-summary">${summary}</div>
     `;
-    
+    div.querySelector('.mail-sender').setAttribute('title', senderRaw);
+
     div.addEventListener('click', () => {
       selectEmail(msg.messageId, isUnread);
     });
-    
+
     mailItemsContainer.appendChild(div);
   });
 }

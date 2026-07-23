@@ -1,7 +1,7 @@
 {
-  "name": "zoho-mail-client",
+  "name": "finch",
   "version": "1.0.0",
-  "description": "A free, open-source web client for Zoho Mail's free plan - sign in with Zoho OAuth instead of paying for premium SMTP/IMAP access",
+  "description": "A modern client for Zoho Mail - sign in with Zoho OAuth instead of paying for premium SMTP/IMAP access",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

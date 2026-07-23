@@ -33,8 +33,8 @@ function providerFlags() {
 // and pulling upstream updates never conflicts with your branding.
 function brandingConfig() {
   return {
-    appName: process.env.BRAND_NAME || 'Zoho Mail Client',
-    logoUrl: process.env.BRAND_LOGO_URL || '/logo.svg',
+    appName: process.env.BRAND_NAME || 'Finch',
+    logoUrl: process.env.BRAND_LOGO_URL || '/logo.png',
     accentColor: process.env.BRAND_ACCENT_COLOR || null
   };
 }
@@ -621,7 +621,7 @@ app.get('/api/bimi', async (req, res) => {
 // ---------------------------------------------------------------------------
 
 app.listen(PORT, () => {
-  console.log(`Zoho Mail Client server running at http://localhost:${PORT}`);
+  console.log(`Finch server running at http://localhost:${PORT}`);
   const flags = providerFlags();
   console.log(`Sign in with Zoho: ${flags.zoho ? 'instance app configured' : 'bring-your-own only (no ZOHO_CLIENT_ID/SECRET set)'}`);
 });
