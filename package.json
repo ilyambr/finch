@@ -1,0 +1,16 @@
+{
+  "name": "finch",
+  "version": "1.0.0",
+  "description": "A modern client for Zoho Mail - sign in with Zoho OAuth instead of paying for premium SMTP/IMAP access",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.19.2"
+  },
+  "license": "MIT"
+}
