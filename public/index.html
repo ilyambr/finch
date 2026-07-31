@@ -6,9 +6,7 @@
   <title id="pageTitle">Finch</title>
   <link id="faviconLink" rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="index.css">
-  <script>
-    document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
-  </script>
+  <script src="theme-init.js"></script>
 </head>
 <body>
 
@@ -552,6 +550,7 @@
     <span id="toastMessage">Notification message</span>
   </div>
 
+  <script src="vendor/purify.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

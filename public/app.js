@@ -902,6 +902,20 @@ function renderEmails(messages) {
   });
 }
 
+// Email HTML bodies are attacker-controlled by definition - anyone who emails
+// you can craft the markup. Sanitizing once here (rather than at each of the
+// three places bodyHtml gets rendered - detail view, reply/forward quoting,
+// and the compose prefill) means every downstream use of
+// state.selectedEmailDetail.bodyHtml is already safe.
+const EMAIL_SANITIZE_CONFIG = {
+  FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'input', 'button'],
+  FORBID_ATTR: ['srcdoc']
+};
+
+function sanitizeEmailHtml(html) {
+  return DOMPurify.sanitize(html || '', EMAIL_SANITIZE_CONFIG);
+}
+
 // Select email message
 async function selectEmail(messageId, wasUnread) {
   state.activeMessageId = messageId;
@@ -961,8 +975,8 @@ async function selectEmail(messageId, wasUnread) {
       detailDate.textContent = formatDate(email.receivedTime);
       applyBimiAvatar(detailSenderAvatar, sEmail, avatarFallback, () => state.activeMessageId === messageId);
 
-      // Inject body content
-      const bodyHtml = responseData.data.content || '';
+      // Inject body content (sanitized - see sanitizeEmailHtml)
+      const bodyHtml = sanitizeEmailHtml(responseData.data.content);
       detailBody.innerHTML = bodyHtml;
 
       // Kept around for Reply/Forward/Delete/etc. so they don't need to re-fetch

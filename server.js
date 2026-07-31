@@ -13,6 +13,34 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.set('trust proxy', 1); // needed for correct req.secure behind a reverse proxy on a remote deployment
+
+// Security headers on every response, including static assets. style-src needs
+// 'unsafe-inline' (the UI uses plenty of inline style="" attributes) and the
+// Google Fonts host (index.css @imports it); everything else stays locked to
+// 'self'. frame-ancestors 'none' blocks this app from being framed elsewhere
+// (clickjacking); object-src/base-uri/form-action are locked down as routine
+// hardening.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join('; ');
+
+app.use((req, res, next) => {
+  res.set('Content-Security-Policy', CSP);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY'); // belt-and-suspenders for browsers that predate frame-ancestors
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
