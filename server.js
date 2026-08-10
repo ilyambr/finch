@@ -132,11 +132,13 @@ app.get('/api/auth/zoho', (req, res) => {
   if (!instanceApp) {
     return res.status(400).send('Sign in with Zoho is not configured on this instance.');
   }
+  const nonce = auth.generateOauthNonce();
+  auth.setOauthNonceCookie(req, res, nonce);
   res.redirect(zoho.buildAuthUrl({
     clientId: instanceApp.clientId,
     region: instanceApp.region,
     redirectUri: zohoRedirectUri(req),
-    state: 'instance'
+    state: `instance:${nonce}`
   }));
 });
 
@@ -163,9 +165,19 @@ app.get('/api/auth/zoho/byo/start', (req, res) => {
 });
 
 app.get('/oauth2callback', async (req, res) => {
-  const { code, error, state } = req.query;
+  const { code, error, state: rawState } = req.query;
   if (error) return res.status(400).send(`Zoho OAuth error: ${error}`);
   if (!code) return res.status(400).send('Missing authorization code.');
+
+  // 'instance' state carries a nonce ("instance:<nonce>") checked against the
+  // cookie set when the flow started; 'byo' doesn't need one since reading the
+  // pending-credentials cookie already requires being the same browser.
+  const separatorIndex = (rawState || '').indexOf(':');
+  const state = separatorIndex === -1 ? rawState : rawState.slice(0, separatorIndex);
+  const nonce = separatorIndex === -1 ? null : rawState.slice(separatorIndex + 1);
+  if (state === 'instance' && !auth.consumeOauthNonce(req, res, nonce)) {
+    return res.status(400).send('Invalid or expired sign-in request - please try again.');
+  }
 
   const redirectUri = zohoRedirectUri(req);
 
